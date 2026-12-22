@@ -16,7 +16,7 @@ use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
 
-use crate::utils::error::AppError;
+use crate::{providers::ionos::IonosDdnsProviderConfig, utils::error::AppError};
 
 #[derive(Serialize, Deserialize, Default)]
 pub struct AppConfig {
@@ -32,7 +32,9 @@ pub struct DdnsEntryConfig {
 
 #[derive(Serialize, Deserialize, Debug)]
 #[serde(rename_all = "lowercase")]
-pub enum DdnsEntryProviderConfig {}
+pub enum DdnsEntryProviderConfig {
+    Ionos(IonosDdnsProviderConfig),
+}
 
 pub struct ConfigFile {}
 

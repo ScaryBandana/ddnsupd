@@ -46,9 +46,6 @@ async fn main() -> Result<ExitCode, AppError> {
 
     println!("Loaded configuration with {} entries", config.entries.len());
     for entry in config.entries {
-        // TODO: Remove after testing, to prevent leaking sensitive information (e.g., API keys, secrets).
-        println!("Entry: {:?}", entry);
-
         let name = entry.name.clone();
 
         let provider = DdnsProviderFactory::create(entry)?;

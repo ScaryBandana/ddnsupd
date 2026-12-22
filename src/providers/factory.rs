@@ -13,14 +13,19 @@
 // limitations under the License.
 
 use crate::{
-    providers::provider::DdnsProvider,
-    utils::{config::DdnsEntryConfig, error::AppError},
+    providers::{ionos::IonosDdnsProvider, provider::DdnsProvider},
+    utils::{
+        config::{DdnsEntryConfig, DdnsEntryProviderConfig},
+        error::AppError,
+    },
 };
 
 pub struct DdnsProviderFactory;
 
 impl DdnsProviderFactory {
     pub fn create(entry: DdnsEntryConfig) -> Result<Box<dyn DdnsProvider>, AppError> {
-        match entry.provider {}
+        match entry.provider {
+            DdnsEntryProviderConfig::Ionos(config) => Ok(Box::new(IonosDdnsProvider::new(config))),
+        }
     }
 }

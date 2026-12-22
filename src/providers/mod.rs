@@ -13,4 +13,5 @@
 // limitations under the License.
 
 pub mod factory;
+pub mod ionos;
 mod provider;
