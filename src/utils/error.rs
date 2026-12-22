@@ -20,4 +20,6 @@ pub enum AppError {
     Io(#[from] std::io::Error),
     #[error("JSON error: {0}")]
     Json(#[from] serde_json::Error),
+    #[error("HTTP request failed: {0}")]
+    HttpRequest(#[from] reqwest::Error),
 }
