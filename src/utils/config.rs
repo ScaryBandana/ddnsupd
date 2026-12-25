@@ -15,6 +15,7 @@
 use std::path::{Path, PathBuf};
 
 use serde::{Deserialize, Serialize};
+use tracing::info;
 
 use crate::{providers::ionos::IonosDdnsProviderConfig, utils::error::AppError};
 
@@ -50,7 +51,7 @@ impl ConfigFile {
             Err(error) if error.kind() == std::io::ErrorKind::NotFound => {
                 Self::write_default_config(&path)?;
 
-                println!(
+                info!(
                     "Configuration file '{}' not found. Created default configuration file.",
                     path.display()
                 );

@@ -15,6 +15,9 @@
 use std::{process::ExitCode, time::Duration};
 
 use reqwest::Client;
+use time::macros::format_description;
+use tracing::{error, info};
+use tracing_subscriber::fmt::time::UtcTime;
 
 use crate::{
     providers::factory::DdnsProviderFactory,
@@ -26,13 +29,20 @@ mod utils;
 
 #[tokio::main]
 async fn main() -> Result<ExitCode, AppError> {
+    tracing_subscriber::fmt()
+        .with_timer(UtcTime::new(format_description!(
+            "[year]-[month]-[day] [hour]:[minute]:[second] UTC"
+        )))
+        .with_target(false)
+        .init();
+
     let pkg_name = env!("CARGO_PKG_NAME");
     let pkg_version = env!("CARGO_PKG_VERSION");
     let git_commit = env!("GIT_COMMIT");
     let git_branch = env!("GIT_BRANCH");
     let mut exit_code = ExitCode::SUCCESS;
 
-    println!("{pkg_name} {pkg_version}-{git_commit}({git_branch})");
+    info!("{pkg_name} {pkg_version}-{git_commit}({git_branch})");
 
     let client = Client::builder()
         .timeout(Duration::from_secs(30))
@@ -44,15 +54,15 @@ async fn main() -> Result<ExitCode, AppError> {
     // TODO: Allow specifying the configuration file path via command-line arguments or environment variables.
     let config = ConfigFile::load_or_create_if_missing("config.json")?;
 
-    println!("Loaded configuration with {} entries", config.entries.len());
+    info!("Loaded configuration with {} entries", config.entries.len());
     for entry in config.entries {
         let name = entry.name.clone();
 
         let provider = DdnsProviderFactory::create(entry)?;
         match provider.update_ddns_entry(&client).await {
-            Ok(()) => println!("[{}] DDNS entry updated successfully", name),
+            Ok(()) => info!("[{}] DDNS entry updated successfully", name),
             Err(e) => {
-                eprintln!("[{}] Failed to update DDNS entry: {}", name, e);
+                error!("[{}] Failed to update DDNS entry: {}", name, e);
                 exit_code = ExitCode::FAILURE;
             }
         }
